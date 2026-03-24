@@ -179,16 +179,15 @@ API 失败 → `webSearch` `site:${domain} ${keyword}`。兜底的原因：直�
 
 ### 内容提取（Fetch 降级）
 
-当需要抓取完整内容时，按以下优先级：
+当需要抓取完整内容时，按 3 层降级策略执行（详见 `references/fetch-fallback.md`）：
 
-1. **Tier 1: `curl r.jina.ai`**（默认首选）
-   `curl -s "https://r.jina.ai/${url}" -H "Accept: text/markdown"` — 输出干净 Markdown，支持 JS 渲染
-2. **Tier 2: `curl` + UA 轮换**（Tier 1 失败且高价值内容时）
-   用 Chrome/Firefox UA 伪装，`curl -sL "$URL" -H "User-Agent: Mozilla/5.0..."` — 能过基础反爬
-3. **Tier 3: Wayback Machine**（原始页面已下线时）
-   `curl -s "https://archive.org/wayback/available?url=${URL}"` 查存档
+| 层级 | 方式 | 默认使用 |
+|------|------|---------|
+| Tier 1 | `curl r.jina.ai/${url}` (Markdown) | 是 |
+| Tier 2 | `curl` + UA 轮换 (Chrome/Firefox) | 仅评分≥80 |
+| Tier 3 | Wayback Machine 历史快照 | 仅评分≥80 |
 
-**默认到 Tier 1 即停**。Tier 2/3 仅对评分 ≥ 80 的高价值内容使用——因为 curl UA 轮换成本高，不值得对低质内容投入。
+**默认到 Tier 1 即停**。Tier 2/3 成本高，只对高质量内容投入。
 
 ---
 
